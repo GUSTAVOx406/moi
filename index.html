@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>6 Months of Us</title>
+
+<style>
+:root{
+  --bg:#0b0b12;
+  --card:rgba(255,255,255,0.06);
+  --border:rgba(255,255,255,0.12);
+  --text:rgba(255,255,255,0.92);
+  --muted:rgba(255,255,255,0.65);
+  --accent:#ff6ea8;
+  --accent2:#7c5cff;
+  --radius:22px;
+  --max:900px;
+}
+
+*{box-sizing:border-box}
+html{ scroll-behavior:smooth; }
+
+body{
+  margin:0;
+  font-family:system-ui,-apple-system,Segoe UI,Roboto;
+  color:var(--text);
+  background:
+    radial-gradient(900px 600px at 20% 10%, rgba(255,110,168,0.2), transparent 60%),
+    radial-gradient(900px 600px at 80% 30%, rgba(124,92,255,0.15), transparent 60%),
+    linear-gradient(180deg,#07070b,#0b0b12);
+}
+
+.wrap{
+  width:100%;
+  max-width:var(--max);
+  margin:0 auto;
+  padding:60px 20px 100px;
+}
+
+.hero{
+  text-align:center;
+  padding: 20px 0 20px;
+}
+
+h1{
+  font-size:clamp(32px,6vw,52px);
+  margin:0 0 10px;
+  letter-spacing:-0.02em;
+}
+
+.subtitle{
+  color:var(--muted);
+  margin:0 auto 34px;
+  max-width: 720px;
+  line-height:1.6;
+}
+
+/* Wheel */
+.wheel-wrapper{
+  position:relative;
+  width:320px;
+  height:320px;
+  margin:0 auto 16px;
+}
+
+.wheel{
+  width:100%;
+  height:100%;
+  border-radius:50%;
+  border:6px solid rgba(255,255,255,0.15);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:800;
+  font-size:20px;
+  transition:transform 3.5s cubic-bezier(.17,.67,.18,.99);
+  user-select:none;
+}
+
+.pointer{
+  position:absolute;
+  top:-18px;
+  left:50%;
+  transform:translateX(-50%);
+  width:0;
+  height:0;
+  border-left:14px solid transparent;
+  border-right:14px solid transparent;
+  border-bottom:22px solid white;
+}
+
+.btn{
+  padding:12px 20px;
+  border-radius:14px;
+  border:none;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:white;
+  font-weight:650;
+  cursor:pointer;
+  margin-top:10px;
+}
+
+.btn:disabled{
+  opacity:0.55;
+  cursor:not-allowed;
+}
+
+.section{
+  margin-top: 55px;
+}
+
+.section h2{
+  font-size:22px;
+  margin:0 0 14px;
+}
+
+.result-card{
+  margin-top:26px;
+  border-radius:22px;
+  border:1px solid var(--border);
+  background:var(--card);
+  padding:28px;
+  text-align:left;
+  line-height:1.8;
+  display:none;
+}
+
+.result-card.open{ display:block; }
+
+.month-title{
+  font-weight:800;
+  margin-bottom:10px;
+}
+
+.finished{
+  margin-top:22px;
+  font-weight:650;
+  color:var(--muted);
+  text-align:center;
+}
+
+/* Letter + ending */
+.letter, .ending{
+  border-radius: var(--radius);
+  border:1px solid var(--border);
+  background: var(--card);
+  padding:22px;
+  line-height:1.8;
+}
+
+.ending{
+  text-align:center;
+  padding:30px;
+}
+
+.reveal{
+  display:none;
+  margin-top:18px;
+  border:1px dashed var(--border);
+  padding:18px;
+  border-radius:16px;
+  background: rgba(255,255,255,0.05);
+  text-align:left;
+  line-height: 1.75;
+}
+
+.reveal.open{ display:block; }
+</style>
+</head>
+
+<body>
+  <div class="wrap">
+
+    <section class="hero" id="top">
+      <h1 id="heroTitle">Spin Our 6 Months</h1>
+      <p class="subtitle" id="heroSubtitle">Each spin reveals the next chapter of us.</p>
+
+      <div class="wheel-wrapper" aria-label="Month wheel">
+        <div class="pointer" aria-hidden="true"></div>
+        <div class="wheel" id="wheel">Spin</div>
+      </div>
+
+      <button class="btn" onclick="spinWheel()" id="spinBtn">Spin the Wheel</button>
+
+      <div class="result-card" id="resultCard">
+        <div class="month-title" id="monthTitle"></div>
+        <div id="monthText"></div>
+      </div>
+
+      <div class="finished" id="finishedMessage"></div>
+    </section>
+
+    <section class="section" id="letter">
+      <h2>A letter</h2>
+      <div class="letter" id="letterBox"></div>
+    </section>
+
+    <section class="section" id="ending">
+      <h2>The ending</h2>
+      <div class="ending">
+        <p style="margin:0;color:var(--muted)">To month 7 and beyond ✨</p>
+        <p style="margin:10px 0 0;font-size:20px;font-weight:800;">I’m so lucky it’s you.</p>
+        <button class="btn" onclick="toggleReveal()">Open final message</button>
+        <div class="reveal" id="finalReveal"></div>
+      </div>
+    </section>
+
+  </div>
+
+<script>
+const DATA = {
+  siteTitle: "Spin Our 6 Months",
+  subtitle: "Each spin reveals the next chapter of us.",
+  months:[
+    {
+      title:"Month 1",
+      text:"Month one was the month we finally said it out loud. We confessed our feelings and everything shifted after that. It wasn’t just flirting or wondering anymore — it was real. We both knew we didn’t want anyone else, just each other. There was something powerful about choosing one another so clearly, like the beginning of something neither of us wanted to lose."
+    },
+    {
+      title:"Month 2",
+      text:"In month two, distance stepped in when you went to China to study. It wasn’t easy knowing there were miles between us, but we tried to balance everything — your dreams, my feelings, and what we both wanted for the future. We were learning how to love each other through screens, time differences, and missing each other more than we expected."
+    },
+    {
+      title:"Month 3",
+      text:"By month three, we started managing the long distance instead of letting it manage us. We reminded each other that this was temporary and that it wouldn’t break what we have. Instead of drifting apart, we promised to fight for each other no matter what. That promise made everything feel stronger and more intentional."
+    },
+    {
+      title:"Month 4",
+      text:"Month four was harder. We were tired of the distance and wanted it to end faster than time would allow. But strangely, that frustration didn’t weaken us — it made us more honest, more patient, and more protective of what we share. Even when we were exhausted, we still chose each other."
+    },
+    {
+      title:"Month 5",
+      text:"In month five, we had issues — real ones. But what mattered most was how we handled them. We talked things through every single time. We didn’t let problems grow bigger than our love. Instead of ignoring things, we faced them together, and that made our relationship feel mature and safe."
+    },
+    {
+      title:"Month 6",
+      text:"And now month six. We love each other more than ever, and it’s Valentine’s Day. After everything — the distance, the waiting, the conversations, the growth — we’re still here. Stronger. Closer. Certain. If the first month was about choosing each other, this one is about knowing we’d do it all over again."
+    }
+  ],
+  letter: `
+    <p>Hey love,</p>
+    <p>
+      It’s crazy how half a year with you feels both like it flew by and like I’ve known you forever. These past six months have honestly been some of the happiest and most meaningful days of my life. You’ve brought so much peace, laughter, and warmth into my world without even trying.
+
+      I love the little things about us — our random conversations, the way you understand me without me having to explain much, the way you make ordinary moments feel special. Being with you has taught me what it means to really care about someone, to choose someone every day, and to grow together.
+    </p>
+    <p>
+      Thank you for being patient with me, for supporting me, and for loving me the way you do. I don’t just love you for who you are .I love who I am when I’m with you.
+    </p>
+    <p><b>Always yours.</b></p>
+  `,
+  finalMessage: `
+    <p><b>Final message:</b></p>
+    <p>
+      I love you. And I’m excited for everything we haven’t done yet.So excited to see u my loveeee.
+    </p>
+  `
+};
+
+let currentRotation = 0;
+let currentIndex = 0;
+let remainingMonths = 6;
+
+function updateWheelVisual(){
+  const wheel = document.getElementById('wheel');
+
+  if(remainingMonths === 0){
+    wheel.style.background = "#222";
+    wheel.textContent = "All Months Opened";
+    return;
+  }
+
+  wheel.textContent = "Spin";
+
+  const slice = 360 / remainingMonths;
+  let gradient = "conic-gradient(";
+
+  for(let i=0;i<remainingMonths;i++){
+    const start = i * slice;
+    const end = start + slice;
+    const color = i % 2 === 0 ? "#ff6ea8" : "#7c5cff";
+    gradient += `${color} ${start}deg ${end}deg`;
+    if(i < remainingMonths-1) gradient += ",";
+  }
+  gradient += ")";
+
+  wheel.style.background = gradient;
+}
+
+function spinWheel(){
+  if(currentIndex >= DATA.months.length) return;
+
+  const wheel = document.getElementById('wheel');
+
+  const degreesPerSlice = 360 / remainingMonths;
+  const extraSpins = 360 * 4;
+
+  // Always lands on the "next" month (not random)
+  const targetRotation = extraSpins + (360 - degreesPerSlice/2);
+  currentRotation += targetRotation;
+
+  wheel.style.transform = `rotate(${currentRotation}deg)`;
+
+  setTimeout(()=>{
+    showMonth(currentIndex);
+  },3500);
+}
+
+function showMonth(index){
+  document.getElementById('monthTitle').textContent = DATA.months[index].title;
+  document.getElementById('monthText').textContent = DATA.months[index].text;
+  document.getElementById('resultCard').classList.add('open');
+
+  currentIndex++;
+  remainingMonths--;
+
+  if(remainingMonths === 0){
+    document.getElementById('spinBtn').disabled = true;
+    document.getElementById('finishedMessage').textContent =
+      "You’ve unlocked all 6 months. I’d choose you all over again.";
+  }
+
+  updateWheelVisual();
+}
+
+function toggleReveal(){
+  document.getElementById('finalReveal').classList.toggle('open');
+}
+
+// Init
+document.getElementById('heroTitle').textContent = DATA.siteTitle;
+document.getElementById('heroSubtitle').textContent = DATA.subtitle;
+document.getElementById('letterBox').innerHTML = DATA.letter;
+document.getElementById('finalReveal').innerHTML = DATA.finalMessage;
+updateWheelVisual();
+</script>
+
+</body>
+</html>
